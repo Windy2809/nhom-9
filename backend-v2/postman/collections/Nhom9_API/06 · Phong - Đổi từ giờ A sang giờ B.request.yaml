@@ -1,0 +1,28 @@
+$kind: http-request
+name: 06 · Phong | Đổi từ giờ A sang giờ B
+description: Mã lịch hẹn nằm trên URL. Mã khung giờ thay thế nằm trong JSON.
+url: "{{baseUrl}}/appointments/reschedule/{{apptId}}"
+method: PUT
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{patientToken}}
+body:
+  type: json
+  content: |-
+    {
+      "schedule_id": {{slotB}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Giữ mã lịch và chuyển từ A sang B", function () {
+          pm.expect(noiDung.booking_code).to.equal(v.get("code"));
+          pm.expect(noiDung.old_schedule_id).to.equal(Number(v.get("slotA")));
+          pm.expect(noiDung.new_schedule_id).to.equal(Number(v.get("slotB")));
+      });
+    language: text/javascript
+order: 6000

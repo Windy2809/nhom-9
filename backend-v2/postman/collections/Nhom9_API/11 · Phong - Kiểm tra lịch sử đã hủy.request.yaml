@@ -1,0 +1,23 @@
+$kind: http-request
+name: 11 · Phong | Kiểm tra lịch sử đã hủy
+description: Hoàn tất vòng thử. Chạy lại từ bước 01 sẽ tạo lịch mẫu mới.
+url: "{{baseUrl}}/appointments?status=%C4%90%C3%A3%20h%E1%BB%A7y"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{patientToken}}
+queryParams:
+  status: Đã hủy
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Có đúng lịch vừa hủy trong bộ lọc Đã hủy", function () {
+          pm.expect(noiDung).to.be.an("array").and.not.empty;
+          pm.expect(noiDung.every(r => r.status === "Đã hủy")).to.be.true;
+          pm.expect(noiDung.some(r => r.id === Number(v.get("apptId")) && r.booking_code === v.get("code"))).to.be.true;
+      });
+    language: text/javascript
+order: 11000

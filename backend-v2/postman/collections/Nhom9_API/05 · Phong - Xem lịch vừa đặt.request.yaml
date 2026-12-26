@@ -1,0 +1,23 @@
+$kind: http-request
+name: 05 · Phong | Xem lịch vừa đặt
+description: Bệnh nhân chỉ xem các lịch thuộc tài khoản hiện tại.
+url: "{{baseUrl}}/appointments"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{patientToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Đúng mã lịch và khung giờ A", function () {
+          const x = noiDung.find(r => r.id === Number(v.get("apptId")));
+          pm.expect(x).to.be.an("object");
+          pm.expect(x.booking_code).to.equal(v.get("code"));
+          pm.expect(x.schedule_id).to.equal(Number(v.get("slotA")));
+          pm.expect(x.status).to.equal("Chờ xác nhận");
+      });
+    language: text/javascript
+order: 5000

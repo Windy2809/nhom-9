@@ -1,0 +1,23 @@
+$kind: http-request
+name: 03 · Đức | Lấy hai giờ trống của cùng bác sĩ
+description: Bộ chạy chọn hai giờ khác nhau trong cùng ngày, chưa có ai đặt.
+url: "{{baseUrl}}/doctors/{{doctorId}}/schedules"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Có hai khung giờ trống cùng ngày", function () {
+          pm.expect(noiDung).to.be.an("array");
+          const a = noiDung.find(s => noiDung.some(t => t.work_date === s.work_date && t.id !== s.id));
+          pm.expect(a, "Cần hai giờ trống cùng ngày. Khởi động lại bản demo nếu cần bổ sung giờ.").to.be.an("object");
+          const b = noiDung.find(s => s.work_date === a.work_date && s.id !== a.id);
+          pm.expect([a,b].every(s => s.status === "Trống" && s.doctor_id === Number(v.get("doctorId")))).to.be.true;
+          v.set("slotA", a.id); v.set("slotB", b.id); v.set("workDate", a.work_date);
+      });
+    language: text/javascript
+order: 3000

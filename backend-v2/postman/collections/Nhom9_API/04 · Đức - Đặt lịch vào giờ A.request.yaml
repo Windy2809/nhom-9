@@ -1,0 +1,36 @@
+$kind: http-request
+name: 04 · Đức | Đặt lịch vào giờ A
+description: Trả 201 và lưu ID mới. Không điền ID của một cuộc hẹn cũ.
+url: "{{baseUrl}}/appointments"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{patientToken}}
+body:
+  type: json
+  content: |-
+    {
+      "schedule_id": {{slotA}},
+      "note": "Nhóm 9 - kiểm thử Postman"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.collectionVariables.unset("apptId");
+      pm.collectionVariables.unset("code");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", function () { pm.response.to.have.status(201); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Tạo đúng lịch Chờ xác nhận", function () {
+          pm.expect(noiDung.id).to.be.a("number").above(0);
+          pm.expect(noiDung.status).to.equal("Chờ xác nhận");
+          pm.expect(noiDung.schedule_id).to.equal(Number(v.get("slotA")));
+          pm.expect(noiDung.booking_code).to.match(/^LH/);
+          v.set("apptId", noiDung.id); v.set("code", noiDung.booking_code);
+      });
+    language: text/javascript
+order: 4000

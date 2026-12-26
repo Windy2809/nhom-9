@@ -1,0 +1,32 @@
+$kind: http-request
+name: 01 · Đức | Đăng nhập bệnh nhân
+description: Lưu mã phiên bệnh nhân cho các bước sau. Chỉ dùng tài khoản minh họa.
+url: "{{baseUrl}}/login"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "minhanh@example.com",
+      "password": "LichKham9!"
+    }
+scripts:
+  - type: beforeRequest
+    code: '["patientToken","doctorToken","slotA","slotB","doctorId","workDate","apptId","code"].forEach(k => pm.collectionVariables.unset(k));'
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Đúng tài khoản bệnh nhân và có token", function () {
+          pm.expect(noiDung.role).to.equal("patient");
+          pm.expect(noiDung.token).to.be.a("string").and.not.empty;
+          pm.expect(noiDung.id).to.equal(1);
+          v.set("patientToken", noiDung.token);
+      });
+    language: text/javascript
+order: 1000

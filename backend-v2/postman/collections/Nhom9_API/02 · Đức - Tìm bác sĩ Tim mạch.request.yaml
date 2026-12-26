@@ -1,0 +1,25 @@
+$kind: http-request
+name: 02 · Đức | Tìm bác sĩ Tim mạch
+description: Lấy mã bác sĩ trong dữ liệu mẫu cho bước chọn giờ.
+url: "{{baseUrl}}/doctors?specialty=Tim%20m%E1%BA%A1ch"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  specialty: Tim mạch
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Có bác sĩ số 1 thuộc khoa Tim mạch", function () {
+          pm.expect(noiDung).to.be.an("array").and.not.empty;
+          pm.expect(noiDung.every(x => x.specialty === "Tim mạch")).to.be.true;
+          const bs = noiDung.find(x => x.id === 1);
+          pm.expect(bs).to.be.an("object");
+          pm.expect(bs).not.to.have.property("password_hash");
+          v.set("doctorId", bs.id);
+      });
+    language: text/javascript
+order: 2000
