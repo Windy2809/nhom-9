@@ -5,7 +5,7 @@ const app = express();
 app.use(express.json());
 
 const doctors = require("./doctors");
-const appointments = require("./get-appointments");
+const appointments = require("./get_appointments");
 const doctorSchedule = require("./doctorSchedule");
 
 app.use("/doctor-schedule", doctorSchedule);
