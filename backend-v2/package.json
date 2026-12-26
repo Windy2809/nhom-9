@@ -1,0 +1,22 @@
+{
+  "name": "lichsuckhoe",
+  "version": "1.0.0",
+  "description": "Nhóm 9 - Quản lý phòng khám và đặt lịch khám bệnh",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test kiem-thu/api.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,27 @@
+$kind: http-request
+name: 08 · Phong | Xem lịch làm việc sau khi đổi
+description: Dùng token bác sĩ ở bước 07 để kiểm tra lịch đúng ngày.
+url: "{{baseUrl}}/doctor-schedule?date={{workDate}}"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{doctorToken}}
+queryParams:
+  date: "{{workDate}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", function () { pm.response.to.have.status(200); });
+      const noiDung = pm.response.json();
+      const v = pm.collectionVariables;
+      pm.test("Giờ A trống, giờ B kín", function () {
+          const a = noiDung.find(s => s.id === Number(v.get("slotA")));
+          const b = noiDung.find(s => s.id === Number(v.get("slotB")));
+          pm.expect(a.schedule_status).to.equal("Trống");
+          pm.expect(a.booking_code).to.equal(null);
+          pm.expect(b.work_date).to.equal(v.get("workDate"));
+          pm.expect(b.schedule_status).to.equal("Kín");
+          pm.expect(b.booking_code).to.equal(v.get("code"));
+      });
+    language: text/javascript
+order: 8000

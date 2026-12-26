@@ -1,0 +1,5 @@
+$kind: collection
+name: Nhóm 9 | Lịch Sức Khỏe | 8 API
+description: Chạy cả bộ từ 01 đến 11 trong một lượt, không cần Environment. TV1 Nguyễn Hoàng Đức, TV2 Lê Hữu Phong. Bản demo riêng, cổng 3001. Mỗi lượt tạo một lịch mới và hủy đúng lịch đó, giữ lịch sử hủy. Không chạy song song hai lượt.
+variables:
+  baseUrl: http://127.0.0.1:3001
