@@ -1,7 +1,8 @@
 -- NHÓM 9 | LỊCH SỨC KHỎE
 -- Website quản lý phòng khám và đặt lịch khám bệnh
 -- Chạy cả file trong một lần bằng phpMyAdmin hoặc MySQL.
--- Áp dụng cho máy mới hoặc cơ sở dữ liệu lichsuckhoe 4 bảng của nhóm.
+-- Dùng cho máy mới hoặc để bổ sung cột cho các bảng cũ của nhóm.
+-- Các hồ sơ có sẵn chưa có mật khẩu vẫn được giữ nguyên. Dùng POST /register để thử tài khoản mới.
 -- Sao lưu trước khi nâng cấp. File không đọc hay sửa CSDL lich_suc_khoe.
 
 SET NAMES utf8mb4;
@@ -18,7 +19,9 @@ CREATE TABLE IF NOT EXISTS patients (
     gender ENUM('Nam','Nữ','Khác'),
     date_of_birth DATE,
     address VARCHAR(255),
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    password_salt CHAR(32) NULL,
+    password_hash CHAR(128) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS doctors (
@@ -88,14 +91,16 @@ CREATE TABLE IF NOT EXISTS notifications (
     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 2. Nâng cấp bản 4 bảng
+-- 2. Bổ sung các cột còn thiếu cho cơ sở dữ liệu cũ
 -- CREATE TABLE IF NOT EXISTS giữ nguyên các bảng đã có. Vì vậy, tra danh sách cột
 -- để chỉ thêm phần còn thiếu. Khi đủ cột, DO 0 bỏ qua bước sửa bảng.
 SELECT CONCAT_WS(', ',
     IF(MAX(COLUMN_NAME = 'gender'), NULL, 'ADD gender ENUM(''Nam'',''Nữ'',''Khác'')'),
     IF(MAX(COLUMN_NAME = 'date_of_birth'), NULL, 'ADD date_of_birth DATE'),
     IF(MAX(COLUMN_NAME = 'address'), NULL, 'ADD address VARCHAR(255)'),
-    IF(MAX(COLUMN_NAME = 'created_at'), NULL, 'ADD created_at DATETIME DEFAULT NULL')
+    IF(MAX(COLUMN_NAME = 'created_at'), NULL, 'ADD created_at DATETIME DEFAULT NULL'),
+    IF(MAX(COLUMN_NAME = 'password_salt'), NULL, 'ADD password_salt CHAR(32) NULL'),
+    IF(MAX(COLUMN_NAME = 'password_hash'), NULL, 'ADD password_hash CHAR(128) NULL')
 ) INTO @cot
 FROM information_schema.COLUMNS
 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'patients';
